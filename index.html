@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#315d4c">
+<meta name="description" content="火眼金睛・西遊取經路：國風水彩冒險遊戲，辨認妖怪、保護唐僧、勇闖取經之路。">
+<title>火眼金睛・西遊取經路</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="preload" as="image" href="./assets/landscape.webp">
+<link rel="preload" as="image" href="./assets/npcs.webp">
+</head>
+<body>
+<main class="game" id="game" aria-label="火眼金睛・西遊取經路">
+  <div class="scene" aria-hidden="true"><div id="landscape" class="landscape"></div><div class="sunray"></div><div id="petals" class="petals"></div></div>
+  <header class="hud">
+    <div class="brand" aria-label="火眼金睛・西遊取經路">
+      <span class="brand-cloud" aria-hidden="true">☁</span>
+      <div class="brand-main">火眼金睛</div><div class="brand-sub">西遊取經路</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="plate progress-label">第 <span id="round">1</span> / <span id="roundTotal">5</span> 關</div>
+      <div id="progressDots" class="progress-dots" aria-label="取經進度"></div>
+    </div>
+    <div class="stats">
+      <div class="plate stats-main"><span class="life-label">生命</span><span id="hearts" class="hearts" aria-label="剩餘生命"></span><span class="stat-divider"></span><span class="eye-stat"><span aria-hidden="true" class="eye-icon">◉</span> <span class="eye-label">火眼金睛</span> <strong id="eyes">2</strong> 次</span></div>
+      <div class="utilities"><button class="small-button music-button" id="musicBtn" aria-label="背景音樂" aria-pressed="true" title="關閉背景音樂"><span aria-hidden="true">♫</span></button><button class="small-button" id="pauseBtn" disabled aria-label="暫停遊戲">Ⅱ</button><button class="small-button" id="settingsBtn" aria-label="遊戲設定">⚙</button><button class="small-button" id="fullscreenBtn" aria-label="全螢幕">⛶</button></div>
+    </div>
+  </header>
+  <div id="encounter" class="encounter" hidden>
+    <div id="speech" class="speech"><span id="dialogue"></span></div>
+    <div id="timer" class="timer plate"><span>判斷時間</span><strong><span id="seconds">8</span><small>秒</small></strong><div class="timer-track"><div id="timerBar"></div></div></div>
+    <div id="npc" class="npc" aria-label="接近中的人物">
+      <div id="npcShadow" class="npc-shadow"></div>
+      <div id="npcSprite" class="sprite" data-atlas="original"><img id="npcAtlas" class="actor-atlas" alt="" draggable="false" decoding="sync"><img id="bodyAtlas" class="actor-atlas" alt="" draggable="false" decoding="sync"><img id="demonAtlas" class="actor-atlas" alt="" draggable="false" decoding="sync"></div><div id="magicAura" class="magic-aura"></div>
+    </div>
+    <div id="clue" class="clue" role="status"><span aria-hidden="true">✦</span> <span id="clueText"></span></div>
+  </div>
+  <div id="staff" class="staff" aria-hidden="true"><img id="staffArt" alt="" draggable="false" decoding="sync"></div>
+  <div id="flash" class="flash" aria-hidden="true"></div>
+  <div id="resultBanner" class="result-banner" role="status" hidden><span id="resultIcon"></span><strong id="resultTitle"></strong><span id="resultDesc"></span></div>
+  <nav class="actions" aria-label="遊戲操作">
+    <button id="strikeBtn" class="action action-red" disabled>
+      <span class="action-icon staff-icon" aria-hidden="true"><span></span></span><span>金箍棒</span><kbd>A</kbd>
+    </button>
+    <button id="visionBtn" class="action action-gold" disabled><span class="action-icon eye" aria-hidden="true"><span></span></span><span>火眼金睛</span><kbd>S</kbd></button>
+    <button id="passBtn" class="action action-green" disabled><span class="action-icon gate" aria-hidden="true">➜</span><span>安全放行</span><kbd>D</kbd></button>
+  </nav>
+  <div id="srStatus" class="sr-only" aria-live="polite"></div>
+  <section class="overlay" id="menu">
+    <div class="paper-panel menu-panel">
+      <div class="cloud-decoration" aria-hidden="true">☁</div>
+      <h1>火眼金睛</h1><h2>西遊取經路</h2>
+      <p>留意人物走近時的變化，小心妖怪突然加速現形！限時降妖或安全放行。</p>
+      <div class="menu-summary"><span><b id="menuRounds">5</b> 關</span><span>火眼金睛 <b id="menuEyes">2</b> 次</span><span><b id="menuDifficulty">普通</b> 難度</span><span>提示 <b id="menuHints">開啟</b></span></div>
+      <button class="primary-button" id="startBtn">踏上取經路 <span aria-hidden="true">➜</span></button>
+      <button class="text-button" id="menuSettingsBtn">遊戲設定</button>
+    </div>
+  </section>
+  <section class="overlay" id="settings" hidden>
+    <form class="paper-panel settings-panel" id="settingsForm">
+      <div class="panel-header"><h2>遊戲設定</h2><button type="button" class="close" id="closeSettings" aria-label="關閉設定">×</button></div>
+      <div class="settings-grid">
+        <label>關卡數量<input type="number" id="cfgRounds" min="3" max="30" step="1" inputmode="numeric" value="5" required><small>3–30 關</small></label>
+        <label>難度<select id="cfgDifficulty"><option value="easy">簡單</option><option value="normal" selected>普通</option><option value="hard">困難</option></select><small id="difficultyHint">標準線索及速度</small></label>
+        <label>火眼金睛次數<input type="number" id="cfgEyes" min="0" max="30" step="1" inputmode="numeric" value="2" required><small>每局可使用次數</small></label>
+        <label>初始生命值<input type="number" id="cfgLives" min="1" max="8" step="1" inputmode="numeric" value="3" required><small>1–8 點</small></label>
+        <label>判斷時間（秒）<input type="number" id="cfgTime" min="3" max="20" step="1" inputmode="numeric" value="8" required><small>3–20 秒／每關</small></label>
+        <label>NPC 接近速度<select id="cfgSpeed"><option value="slow">慢速</option><option value="normal" selected>標準</option><option value="fast">快速</option></select><small>調整人物平常接近速度</small></label>
+        <label class="hints-setting"><span class="hint-label"><span>顯示提示語句</span><small>關閉後，只靠人物動作、外表與影子判斷。角色對話及火眼金睛結果仍保留。</small></span><span class="switch"><input id="cfgHints" type="checkbox" checked aria-label="顯示提示語句"><span class="switch-track" aria-hidden="true"></span></span></label>
+        <label class="hints-setting"><span class="hint-label"><span>背景音樂</span><small>遊戲開始後播放國風配樂，暫停時同步停止。</small></span><span class="switch"><input id="cfgMusic" type="checkbox" checked aria-label="背景音樂"><span class="switch-track" aria-hidden="true"></span></span></label>
+      </div>
+      <div class="settings-actions"><button type="button" id="resetSettings" class="secondary-button">恢復預設</button><button type="submit" class="primary-button">儲存設定</button></div>
+    </form>
+  </section>
+  <section class="overlay" id="pauseMenu" hidden>
+    <div class="paper-panel pause-panel"><h2>稍作歇息</h2><p>取經之路，繼續向前！</p><button id="resumeBtn" class="primary-button">繼續遊戲</button><button id="quitBtn" class="text-button">返回主畫面</button></div>
+  </section>
+  <section class="overlay" id="ending" hidden>
+    <div class="paper-panel ending-panel">
+      <div id="endingSymbol" class="ending-symbol" aria-hidden="true">📜</div>
+      <h2 id="endingTitle">成功取得西經！</h2><p id="endingText">歷盡難關，修成正果。</p>
+      <div class="ending-stats"><div><strong id="finalRounds">5/5</strong><span>完成關卡</span></div><div><strong id="finalCorrect">5</strong><span>正確判斷</span></div><div><strong id="finalLives">3</strong><span>剩餘生命</span></div></div>
+      <button id="replayBtn" class="primary-button">再次挑戰 <span aria-hidden="true">➜</span></button><button id="homeBtn" class="text-button">返回主畫面</button>
+    </div>
+  </section>
+  <audio id="bgm" preload="auto" loop aria-hidden="true"></audio>
+  <div id="loading" class="loading"><div class="paper-panel"><h2>準備取經之路…</h2><p>正在載入遊戲素材</p></div></div>
+</main>
+<script src="./core.js" defer></script>
+<script src="./game.js" defer></script>
+</body>
+</html>
